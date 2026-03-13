@@ -5,10 +5,15 @@
   "license": "MIT",
   "private": true,
   "devDependencies": {
+    "@types/node": "^25.4.0",
     "eslint": "^8.56.0",
-    "eslint-plugin-react-hooks": "^4.6.0"
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@atlaskit/page-header": "^12.1.17",
+    "@forge/api": "^7.1.0",
+    "@forge/kvs": "^1.4.0",
     "@forge/resolver": "1.7.1"
   }
 }
