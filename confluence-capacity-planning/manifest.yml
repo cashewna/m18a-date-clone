@@ -1,17 +1,20 @@
 modules:
   macro:
-    - key: confluence-capacity-planning-hello-world
+    - key: confluence-capacity-planning
       resource: main
       resolver:
         function: resolver
       title: confluence-capacity-planning
-      description: Inserts Hello world!
+      description: Capcity Planning Timeline Tool for Confluence
   function:
     - key: resolver
       handler: index.handler
 resources:
   - key: main
-    path: static/hello-world/build
+    path: static/frontend/build
+permissions:
+  scopes:
+    - storage:app
 app:
   runtime:
     name: nodejs24.x
