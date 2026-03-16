@@ -14,6 +14,9 @@ const mockTeamMembers = [
   { id: 'mock-4', name: 'Joong Do Chiang' },
 ];
 
+const MEMBER_COLUMN_WIDTH = 240;
+const DAY_COLUMN_WIDTH = 96;
+
 const timelineStyles = {
   container: {
     border: '1px solid #dfe1e6',
@@ -29,11 +32,55 @@ const timelineStyles = {
     padding: '12px 16px',
     borderBottom: '1px solid #dfe1e6',
   },
+  scrollArea: {
+    overflowX: 'auto',
+  },
   row: {
     display: 'grid',
-    gridTemplateColumns: '240px minmax(320px, 1fr)',
+    gridTemplateColumns: `${MEMBER_COLUMN_WIDTH}px auto`,
     minHeight: '72px',
     borderBottom: '1px solid #dfe1e6',
+  },
+  headerRow: {
+    display: 'grid',
+    gridTemplateColumns: `${MEMBER_COLUMN_WIDTH}px auto`,
+    minHeight: '64px',
+    borderBottom: '1px solid #dfe1e6',
+    backgroundColor: '#f7f8f9',
+  },
+  headerMemberCell: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '16px',
+    fontSize: '12px',
+    fontWeight: 700,
+    letterSpacing: '0.04em',
+    textTransform: 'uppercase',
+    color: '#44546f',
+    borderRight: '1px solid #dfe1e6',
+  },
+  datesRow: {
+    display: 'grid',
+  },
+  dateHeaderCell: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    gap: '2px',
+    padding: '10px 12px',
+    borderRight: '1px solid #dfe1e6',
+    color: '#172b4d',
+    backgroundColor: '#f7f8f9',
+  },
+  dateHeaderPrimary: {
+    fontSize: '12px',
+    fontWeight: 700,
+    lineHeight: '16px',
+  },
+  dateHeaderSecondary: {
+    fontSize: '11px',
+    lineHeight: '16px',
+    color: '#5e6c84',
   },
   memberCell: {
     display: 'flex',
@@ -46,17 +93,28 @@ const timelineStyles = {
   },
   laneCell: {
     display: 'flex',
-    alignItems: 'center',
-    padding: '16px',
+    alignItems: 'stretch',
     backgroundColor: '#fafbfc',
   },
-  lanePlaceholder: {
+  laneGrid: {
+    display: 'grid',
+    minHeight: '72px',
     width: '100%',
-    height: '40px',
-    border: '1px dashed #c1c7d0',
-    borderRadius: '8px',
-    backgroundImage:
-      'repeating-linear-gradient(90deg, #f4f5f7, #f4f5f7 48px, #fafbfc 48px, #fafbfc 96px)',
+  },
+  laneDayCell: {
+    minHeight: '72px',
+    borderRight: '1px solid #ebecf0',
+    backgroundColor: '#fafbfc',
+  },
+  laneEmptyState: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: '72px',
+    color: '#5e6c84',
+    fontSize: '13px',
+    lineHeight: '18px',
+    backgroundColor: '#fafbfc',
   },
   helperText: {
     margin: 0,
@@ -76,6 +134,11 @@ function TimelineView({ plan, onBack, onOpenConfig }) {
     id: member?.id || `member-${index + 1}`,
     name: getMemberName(member, index),
   }));
+  const dateColumns = getDateColumns(plan.timeRange);
+  const hasDateColumns = dateColumns.length > 0;
+  const dateGridColumns = hasDateColumns
+    ? `repeat(${dateColumns.length}, ${DAY_COLUMN_WIDTH}px)`
+    : `${DAY_COLUMN_WIDTH * 3}px`;
 
   const headerActions = (
     <ButtonGroup>
@@ -96,7 +159,7 @@ function TimelineView({ plan, onBack, onOpenConfig }) {
         </PageHeader>
 
         <p style={timelineStyles.helperText}>
-          Timeline rows now reflect the plan&apos;s team member list and reserve space for future timeline lanes.
+          Timeline rows now reflect the plan&apos;s team member list and the configured plan dates.
         </p>
 
         <div style={timelineStyles.container}>
@@ -106,21 +169,61 @@ function TimelineView({ plan, onBack, onOpenConfig }) {
             </div>
           )}
 
-          {displayMembers.map((member, index) => (
-            <div
-              key={member.id}
-              style={{
-                ...timelineStyles.row,
-                borderBottom:
-                  index === displayMembers.length - 1 ? 'none' : timelineStyles.row.borderBottom,
-              }}
-            >
-              <div style={timelineStyles.memberCell}>{member.name}</div>
-              <div style={timelineStyles.laneCell}>
-                <div style={timelineStyles.lanePlaceholder} />
+          <div style={timelineStyles.scrollArea}>
+            <div style={{ minWidth: MEMBER_COLUMN_WIDTH + dateColumns.length * DAY_COLUMN_WIDTH }}>
+              <div style={timelineStyles.headerRow}>
+                <div style={timelineStyles.headerMemberCell}>Team member</div>
+                <div
+                  style={{
+                    ...timelineStyles.datesRow,
+                    gridTemplateColumns: dateGridColumns,
+                  }}
+                >
+                  {hasDateColumns ? (
+                    dateColumns.map((date) => (
+                      <div key={date.key} style={timelineStyles.dateHeaderCell}>
+                        <span style={timelineStyles.dateHeaderPrimary}>{date.primaryLabel}</span>
+                        <span style={timelineStyles.dateHeaderSecondary}>{date.secondaryLabel}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div style={timelineStyles.note}>
+                      Add a valid start and end date in plan configuration to generate timeline columns.
+                    </div>
+                  )}
+                </div>
               </div>
+
+              {displayMembers.map((member, index) => (
+                <div
+                  key={member.id}
+                  style={{
+                    ...timelineStyles.row,
+                    borderBottom:
+                      index === displayMembers.length - 1 ? 'none' : timelineStyles.row.borderBottom,
+                  }}
+                >
+                  <div style={timelineStyles.memberCell}>{member.name}</div>
+                  <div style={timelineStyles.laneCell}>
+                    {hasDateColumns ? (
+                      <div
+                        style={{
+                          ...timelineStyles.laneGrid,
+                          gridTemplateColumns: dateGridColumns,
+                        }}
+                      >
+                        {dateColumns.map((date) => (
+                          <div key={`${member.id}-${date.key}`} style={timelineStyles.laneDayCell} />
+                        ))}
+                      </div>
+                    ) : (
+                      <div style={timelineStyles.laneEmptyState}>Timeline columns will appear here once the date range is configured.</div>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       </Stack>
     </Box>
@@ -141,6 +244,56 @@ function getMemberName(member, index) {
   }
 
   return `Member ${index + 1}`;
+}
+
+function getDateColumns(timeRange) {
+  const start = parsePlanDate(timeRange?.startDate);
+  const end = parsePlanDate(timeRange?.endDate);
+
+  if (!start || !end || start > end) {
+    return [];
+  }
+
+  const dates = [];
+  const current = new Date(start);
+
+  while (current <= end) {
+    dates.push({
+      key: formatPlanDateKey(current),
+      primaryLabel: formatWeekdayAndDay(current),
+      secondaryLabel: formatMonthYear(current),
+    });
+    current.setDate(current.getDate() + 1);
+  }
+
+  return dates;
+}
+
+function parsePlanDate(value) {
+  if (!value || typeof value !== 'string') {
+    return null;
+  }
+
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatPlanDateKey(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function formatWeekdayAndDay(date) {
+  return new Intl.DateTimeFormat('en-AU', {
+    weekday: 'short',
+    day: 'numeric',
+  }).format(date);
+}
+
+function formatMonthYear(date) {
+  return new Intl.DateTimeFormat('en-AU', {
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
 }
 
 export default TimelineView;
