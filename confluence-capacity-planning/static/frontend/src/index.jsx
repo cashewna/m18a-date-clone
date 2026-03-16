@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import '@atlaskit/css-reset';
 import { view } from '@forge/bridge';
-import App from './App';
+import App from './App.jsx';
 
 view.theme.enable();
 
