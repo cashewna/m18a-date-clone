@@ -1,4 +1,4 @@
-import type { MemberInput, Task, TeamMember, TimeRange } from './planTypes';
+import type { MemberInput, PlanConfig, Task, TeamMember, TimeRange } from './planTypes';
 import type { DateColumn, DisplayMember, TaskBlock, TaskBlockGroups } from './timelineTypes';
 
 export const MOCK_TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
@@ -44,7 +44,9 @@ export function getMemberName(member: MemberInput | null | undefined, index: num
   return `Member ${index + 1}`;
 }
 
-export function getDateColumns(timeRange?: TimeRange | null): DateColumn[] {
+const DEFAULT_WORKING_DAYS = new Set([1, 2, 3, 4, 5]);
+
+export function getDateColumns(timeRange?: TimeRange | null, planConfig?: PlanConfig | null): DateColumn[] {
   const start = parsePlanDate(timeRange?.startDate);
   const end = parsePlanDate(timeRange?.endDate);
 
@@ -52,14 +54,19 @@ export function getDateColumns(timeRange?: TimeRange | null): DateColumn[] {
     return [];
   }
 
+  const workingDays = getWorkingDaySet(planConfig?.workingDays);
+  const nonWorkingDateKeys = getNonWorkingDateKeys(planConfig?.nonWorkingDates);
   const dates: DateColumn[] = [];
   const current = new Date(start);
 
   while (current <= end) {
+    const key = formatPlanDateKey(current);
+
     dates.push({
-      key: formatPlanDateKey(current),
+      key,
       primaryLabel: formatWeekdayAndDay(current),
       secondaryLabel: formatMonthYear(current),
+      isNonWorkingDay: !workingDays.has(current.getUTCDay()) || nonWorkingDateKeys.has(key),
     });
     current.setUTCDate(current.getUTCDate() + 1);
   }
@@ -192,6 +199,30 @@ function parsePlanDate(value?: string | null): Date | null {
 
   const date = new Date(`${value}T00:00:00Z`);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function getWorkingDaySet(workingDays?: number[] | null): Set<number> {
+  if (!Array.isArray(workingDays) || workingDays.length === 0) {
+    return new Set(DEFAULT_WORKING_DAYS);
+  }
+
+  return new Set(workingDays);
+}
+
+function getNonWorkingDateKeys(nonWorkingDates?: string[] | null): Set<string> {
+  if (!Array.isArray(nonWorkingDates) || nonWorkingDates.length === 0) {
+    return new Set();
+  }
+
+  return nonWorkingDates.reduce<Set<string>>((dateKeys, dateValue) => {
+    const parsedDate = parsePlanDate(dateValue);
+
+    if (parsedDate) {
+      dateKeys.add(formatPlanDateKey(parsedDate));
+    }
+
+    return dateKeys;
+  }, new Set());
 }
 
 function formatPlanDateKey(date: Date): string {

@@ -72,6 +72,10 @@ const timelineStyles = {
     color: '#172b4d',
     backgroundColor: '#f7f8f9',
   },
+  dateHeaderCellNonWorking: {
+    backgroundColor: '#ebecf0',
+    color: '#44546f',
+  },
   dateHeaderPrimary: {
     fontSize: '12px',
     fontWeight: 700,
@@ -105,6 +109,9 @@ const timelineStyles = {
     minHeight: '100%',
     borderRight: '1px solid #ebecf0',
     backgroundColor: '#fafbfc',
+  },
+  laneDayCellNonWorking: {
+    backgroundColor: '#f1f2f4',
   },
   laneSurface: {
     position: 'relative',
@@ -172,7 +179,7 @@ function TimelineView({ plan, onBack, onOpenConfig }: TimelineViewProps) {
 
   const hasSavedMembers = Array.isArray(plan.teamMembers) && plan.teamMembers.length > 0;
   const displayMembers = getDisplayMembers(plan.teamMembers);
-  const dateColumns = getDateColumns(plan.timeRange);
+  const dateColumns = getDateColumns(plan.timeRange, plan.planConfig);
   const hasDateColumns = dateColumns.length > 0;
   const dateGridColumns = hasDateColumns
     ? `repeat(${dateColumns.length}, ${DAY_COLUMN_WIDTH}px)`
@@ -209,10 +216,6 @@ function TimelineView({ plan, onBack, onOpenConfig }: TimelineViewProps) {
           {plan.name || 'Untitled Plan'}
         </PageHeader>
 
-        <p style={timelineStyles.helperText}>
-          Timeline rows now reflect the plan&apos;s team member list, configured dates, and visible task blocks.
-        </p>
-
         <div style={timelineStyles.container}>
           {!hasSavedMembers && (
             <div style={timelineStyles.note}>
@@ -237,7 +240,15 @@ function TimelineView({ plan, onBack, onOpenConfig }: TimelineViewProps) {
                 >
                   {hasDateColumns ? (
                     dateColumns.map((date) => (
-                      <div key={date.key} style={timelineStyles.dateHeaderCell}>
+                      <div
+                        key={date.key}
+                        data-testid={`timeline-date-header-${date.key}`}
+                        data-non-working-day={date.isNonWorkingDay}
+                        style={{
+                          ...timelineStyles.dateHeaderCell,
+                          ...(date.isNonWorkingDay ? timelineStyles.dateHeaderCellNonWorking : {}),
+                        }}
+                      >
                         <span style={timelineStyles.dateHeaderPrimary}>{date.primaryLabel}</span>
                         <span style={timelineStyles.dateHeaderSecondary}>{date.secondaryLabel}</span>
                       </div>
@@ -279,7 +290,15 @@ function TimelineView({ plan, onBack, onOpenConfig }: TimelineViewProps) {
                             }}
                           >
                             {dateColumns.map((date) => (
-                              <div key={`${member.id}-${date.key}`} style={timelineStyles.laneDayCell} />
+                              <div
+                                key={`${member.id}-${date.key}`}
+                                data-testid={`timeline-lane-day-${member.id}-${date.key}`}
+                                data-non-working-day={date.isNonWorkingDay}
+                                style={{
+                                  ...timelineStyles.laneDayCell,
+                                  ...(date.isNonWorkingDay ? timelineStyles.laneDayCellNonWorking : {}),
+                                }}
+                              />
                             ))}
                           </div>
                           <div style={timelineStyles.taskStack}>
