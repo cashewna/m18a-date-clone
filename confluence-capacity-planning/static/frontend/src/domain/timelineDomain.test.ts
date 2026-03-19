@@ -118,4 +118,24 @@ describe('timelineDomain', () => {
     expect(taskBlocks.every((task) => task.startIndex >= 0)).toBe(true);
     expect(taskBlocks.every((task) => task.endIndex < dateColumns.length)).toBe(true);
   });
+
+  it('marks weekends and configured non-working dates in the date columns', () => {
+    const dateColumns = getDateColumns(
+      {
+        startDate: '2026-03-20',
+        endDate: '2026-03-23',
+      },
+      {
+        workingDays: [1, 2, 3, 4, 5],
+        nonWorkingDates: ['2026-03-23'],
+      }
+    );
+
+    expect(dateColumns).toEqual([
+      expect.objectContaining({ key: '2026-03-20', isNonWorkingDay: false }),
+      expect.objectContaining({ key: '2026-03-21', isNonWorkingDay: true }),
+      expect.objectContaining({ key: '2026-03-22', isNonWorkingDay: true }),
+      expect.objectContaining({ key: '2026-03-23', isNonWorkingDay: true }),
+    ]);
+  });
 });

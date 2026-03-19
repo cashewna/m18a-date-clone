@@ -7,6 +7,7 @@ export interface DateColumn {
   key: string;
   primaryLabel: string;
   secondaryLabel: string;
+  isNonWorkingDay: boolean;
 }
 
 export type TaskBlockSource = 'saved' | 'mock';

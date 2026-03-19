@@ -87,4 +87,29 @@ describe('TimelineView', () => {
     expect(screen.queryByText('Should not show')).not.toBeInTheDocument();
     expect(screen.queryByText(/showing sample tasks/i)).not.toBeInTheDocument();
   });
+
+  it('visually distinguishes non-working days in the timeline grid', () => {
+    render(
+      <TimelineView
+        plan={{
+          ...basePlan,
+          timeRange: {
+            startDate: '2026-03-20',
+            endDate: '2026-03-23',
+          },
+          planConfig: {
+            ...basePlan.planConfig,
+            nonWorkingDates: ['2026-03-23'],
+          },
+        }}
+        onBack={() => {}}
+        onOpenConfig={() => {}}
+      />
+    );
+
+    expect(screen.getByTestId('timeline-date-header-2026-03-21')).toHaveAttribute('data-non-working-day', 'true');
+    expect(screen.getByTestId('timeline-date-header-2026-03-23')).toHaveAttribute('data-non-working-day', 'true');
+    expect(screen.getByTestId('timeline-lane-day-member-1-2026-03-21')).toHaveAttribute('data-non-working-day', 'true');
+    expect(screen.getByTestId('timeline-lane-day-member-1-2026-03-23')).toHaveAttribute('data-non-working-day', 'true');
+  });
 });
