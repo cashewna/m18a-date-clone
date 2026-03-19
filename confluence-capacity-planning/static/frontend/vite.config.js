@@ -8,4 +8,9 @@ export default defineConfig({
     outDir: 'build',
     emptyOutDir: true,
   },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/test/setupTests.ts',
+  },
 });
