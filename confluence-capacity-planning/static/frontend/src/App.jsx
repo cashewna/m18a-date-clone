@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import CreateOrLoadView from './components/CreateOrLoadView.jsx';
 import PlanConfigurationView from './components/PlanConfigurationView.jsx';
-import TimelineView from './components/TimelineView.jsx';
+import TimelineView from './components/TimelineView';
 
 function App() {
   const [view, setView] = useState('home'); // "home" | "configure" | "timeline"
